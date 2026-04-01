@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Map Search - Beautiful Sri Lanka</title>
+    <link rel="stylesheet" href="mycss.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .map-container {
+            padding: 100px 5%;
+            background: #111;
+            text-align: center;
+            min-height: 100vh;
+            color: white;
+        }
+
+        .search-box {
+            margin-bottom: 30px;
+        }
+
+        .search-box input {
+            padding: 12px 20px;
+            width: 60%;
+            max-width: 400px;
+            border-radius: 25px 0 0 25px;
+            border: 2px solid #febd01;
+            outline: none;
+            font-size: 1rem;
+            background: #222;
+            color: white;
+        }
+
+        .search-box button {
+            padding: 12px 25px;
+            border-radius: 0 25px 25px 0;
+            border: 2px solid #febd01;
+            background: #febd01;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .search-box button:hover {
+            background: white;
+            border-color: white;
+        }
+
+        #map-frame {
+            width: 100%;
+            max-width: 1000px;
+            height: 500px;
+            border: 4px solid #febd01;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(254, 189, 1, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">Beautiful<span>Sri Lanka</span></div>
+            <ul class="nav-links">
+                <li><a href="english.html">Home</a></li>
+                <li><a href="aboute.html">About</a></li>
+                <li><a href="Servicese.html">Services</a></li>
+                <li><a href="contacte.html">Contact</a></li>
+                <li><a href="sinhala.html">සිංහල </a></li>
+                <li><a href="paye.html">SL AI Service</a></li>
+                <li><a href="map.html" class="active">Map</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="map-container">
+        <h2 style="color: #febd01; margin-bottom: 10px;">Explore Sri Lanka</h2>
+        <p>ඔබට අවශ්‍ය ස්ථානයේ නම පහතින් ටයිප් කර 'සොයන්න' ක්ලික් කරන්න.</p>
+        <br>
+
+
+        <div class="search-box">
+            <input type="text" id="location-input" placeholder="උදා: Sigiriya, Kandy, Colombo...">
+            <button onclick="searchLocation()">Search</button>
+        </div>
+
+        <iframe id="map-frame" 
+            src="https://maps.google.com/maps?q=Sri%20Lanka&t=&z=13&ie=UTF8&iwloc=&output=embed" 
+            frameborder="0" scrolling="no" marginheight="0" marginwidth="0">
+        </iframe>
+    </section>
+
+    <script>
+        function searchLocation() {
+          
+            var location = document.getElementById('location-input').value;
+            
+            if (location !== "") {
+                var new_url = "https://maps.google.com/maps?q=" + encodeURIComponent(location) + "&t=&z=13&ie=UTF8&iwloc=&output=embed";
+                document.getElementById('map-frame').src = new_url;
+            } else {
+                alert("කරුණාකර ස්ථානයක නමක් ඇතුළත් කරන්න!");
+            }
+        }
+
+        document.getElementById("location-input").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                searchLocation();
+            }
+        });
+    </script>
+
+    <footer>
+        <p>Beautiful Sri Lanka. Designed Ometh❤️</p>
+    </footer>
+
+</body>
+</html>

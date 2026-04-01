@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Gallery - Beautiful Sri Lanka</title>
+    <!-- Montserrat Font එක -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="mycss.css">
+    <style>
+ body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #111;
+            color: white;
+        }
+
+        .gallery-section {
+            padding: 100px 5% 50px;
+            text-align: center;
+        }
+
+        .gallery-section h1 {
+            color: #febd01;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+        }
+
+      
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            border: 2px solid #333;
+            transition: 0.4s;
+            height: 300px;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            transition: 0.5s;
+        }
+
+        
+        .gallery-item:hover {
+            border-color: #febd01;
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(254, 189, 1, 0.2);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }   
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">Beautiful<span>Sri Lanka</span></div>
+            <ul class="nav-links">
+                <li><a href="english.html">Home</a></li>
+                <li><a href="aboute.html">About</a></li>
+                <li><a href="ig.html" style="color: #febd01;">Image Gallery</a></li>
+                <li><a href="map.html">Map</a></li>
+                <li><a href="sinhala.html">සිංහල</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="gallery-section">
+        <h1>Our Gallery</h1>
+        <div class="gallery-container">
+   
+            <div class="gallery-item">
+                <img src="12.png" alt="Sri Lanka 1">
+            </div>
+
+            <div class="gallery-item">
+                <img src="1.png" alt="Sri Lanka 2">
+            </div>
+
+            <div class="gallery-item">
+                <img src="4.png" alt="Sri Lanka 3">
+            </div>
+
+            <div class="gallery-item">
+                <img src="12.png" alt="Sri Lanka 4">
+            </div>
+            
+            <div class="gallery-item">
+                <img src="3.png" alt="Sri Lanka 1">
+            </div>
+
+        </div>
+    </section>
+
+    <section id="about" style="background: #1a1a1a; color: white; padding: 80px 10%; text-align: center;">
+        <h2 style="font-size: 2.5rem; color: #febd01; margin-bottom: 20px;">Sri Lanka</h2>
+        <p style="font-size: 1.1rem; line-height: 1.8; max-width: 800px; margin: 0 auto;">
+            My homeland, Sri Lanka, nicknamed the Pearl of the Indian Ocean... 
+        </p>
+    </section>
+
+    <footer>
+        <p>Beautiful Sri Lanka. Designed Ometh❤️</p>
+    </footer>
+
+</body>
+</html>

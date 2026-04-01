@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Payment - Beautiful Sri Lanka</title>
+    <link rel="stylesheet" href="mycss.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            // ඔයාගේ Public Key එක ඇතුළත් කළා
+            emailjs.init("HtYhrVL8vH6Khk_pZ"); 
+        })();
+    </script>
+
+    <style>
+        body { background: #0f0f0f; color: white; font-family: 'Poppins', sans-serif; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; overflow-x: hidden; }
+        
+        .payment-box {
+            max-width: 480px; width: 90%; background: #1a1a1a; padding: 40px;
+            border-radius: 20px; border: 1px solid #febd01; text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+        }
+
+        .logo { font-size: 1.8rem; margin-bottom: 15px; font-weight: bold; }
+        .logo span { color: #febd01; margin-left: 5px; }
+
+        .input-group { text-align: left; margin-bottom: 18px; }
+        .input-group label { display: block; margin-bottom: 6px; color: #febd01; font-size: 0.85rem; }
+        .input-group input {
+            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #333;
+            background: #252525; color: white; outline: none; box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-pay {
+            background: #febd01; color: black; padding: 15px; border: none;
+            border-radius: 10px; font-weight: bold; cursor: pointer; width: 100%;
+            font-size: 1.1rem; transition: 0.3s; margin-top: 10px;
+        }
+        .btn-pay:hover { background: #fff; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(254, 189, 1, 0.3); }
+        .btn-pay:disabled { background: #555; cursor: not-allowed; }
+
+        /* Receipt Overlay & Animation */
+        #receipt-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 1000; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.5s ease;
+        }
+        #receipt-overlay.show { display: flex; opacity: 1; }
+
+        .receipt-card {
+            background: white; color: #333; width: 380px; padding: 30px; border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8); text-align: left;
+            transform: translateY(50px); transition: transform 0.5s ease;
+        }
+        #receipt-overlay.show .receipt-card { transform: translateY(0); }
+
+        .success-icon {
+            background: #28a745; color: white; width: 50px; height: 50px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 1.5rem;
+        }
+
+        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; border-bottom: 1px dashed #ddd; padding-bottom: 5px; }
+        .total-row { font-weight: bold; font-size: 1.2rem; border-top: 2px solid #333; padding-top: 10px; margin-top: 15px; color: #111; }
+
+        .btn-ai-service {
+            display: block; background: #111; color: #febd01; text-align: center;
+            padding: 12px; text-decoration: none; border-radius: 8px; margin-top: 20px; font-weight: bold; transition: 0.3s;
+        }
+        .btn-ai-service:hover { background: #febd01; color: #111; }
+    </style>
+</head>
+<body>
+
+    <div class="payment-box" id="payment-form">
+        <div class="logo">Beautiful<span>Sri Lanka</span></div>
+        <h2 style="color: #febd01; font-size: 1.4rem; margin-top: 0;">Payment Gateway</h2>
+        
+        <div class="input-group">
+            <label>Full Name</label>
+            <input type="text" id="userName" placeholder="Your name" required>
+        </div>
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="userEmail" placeholder="name@example.com" required>
+        </div>
+        <div class="input-group">
+            <label>Account Number</label>
+            <input type="number" id="userAcc" placeholder="0000 0000 0000" required>
+        </div>
+
+        <button class="btn-pay" id="payButton" onclick="sendEmail()">Verify The Payment</button>
+    </div>
+
+    <div id="receipt-overlay">
+        <div class="receipt-card">
+            <div class="success-icon">✓</div>
+            <h2 style="text-align: center; margin: 0; font-size: 1.5rem;">PAYMENT SUCCESS</h2>
+            <hr>
+            <div class="receipt-row"><span>Customer:</span> <span id="res-name"></span></div>
+            <div class="receipt-row"><span>Email:</span> <span id="res-email"></span></div>
+            <div class="receipt-row"><span>Account:</span> <span id="res-acc"></span></div>
+            <div class="receipt-row"><span>Status:</span> <span style="color: #28a745; font-weight: bold;">Verified</span></div>
+            <div class="receipt-row total-row"><span>Total Paid:</span> <span>Rs. 200.00</span></div>
+            
+            <p style="font-size: 0.75rem; color: #28a745; text-align: center; margin-top: 15px;">✓ රිසිට් පත ඔබගේ ඊමේල් ලිපිනයට ලැබෙනු ඇත.</p>
+            
+            <a href="ai.html" class="btn-ai-service">Access AI</a>
+        </div>
+    </div>
+
+    <script>
+        function sendEmail() {
+            const btn = document.getElementById('payButton');
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+            const acc = document.getElementById('userAcc').value;
+
+            if(name === "" || email === "" || acc === "") {
+                alert("Please enter You details.!");
+                return;
+            }
+
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            const templateParams = {
+                to_name: name,
+                user_email: email,
+                account_number: "XXXX-" + acc.slice(-4),
+                amount: "Rs. 200.00",
+                message: "Thank you!, Payment is Sucsess."
+            };
+
+            // EmailJS හරහා යැවීම
+            emailjs.send('service_oc0bpyi', 'template_npjf7mh', templateParams)
+                .then(function(response) {
+                    // සාර්ථක වුණොත් විතරක් රිසිට් එක පෙන්වනවා
+                    console.log('SUCCESS!', response.status, response.text);
+                    
+                    document.getElementById('res-name').innerText = name;
+                    document.getElementById('res-email').innerText = email;
+                    document.getElementById('res-acc').innerText = "XXXX-" + acc.slice(-4);
+                    
+                    const overlay = document.getElementById('receipt-overlay');
+                    overlay.style.display = "flex";
+                    setTimeout(() => {
+                        overlay.classList.add('show');
+                    }, 100);
+
+                }, function(error) {
+                    // ඇත්තටම වැරැද්දක් වුණොත් විතරක් Alert එක එනවා
+                    console.log('FAILED...', error);
+                    alert("ඊමේල් එක යැවීමට නොහැකි වුණා. පසුව උත්සාහ කරන්න.");
+                    btn.innerText = "ගෙවීම තහවුරු කරන්න";
+                    btn.disabled = false;
+                });
+        }
+    </script>
+</body>
+</html>

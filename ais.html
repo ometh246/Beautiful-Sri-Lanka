@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SL AI - ඔබේ කටහඬින් ක්‍රියා කරන රොබෝ</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&family=Abhaya+Libre:wght@400;700&display=swap');
+  :root {
+    --bg-dark: #020610;
+    --neon-blue: #00d2ff;
+    --neon-purple: #9d50bb;
+    --glass: rgba(255, 255, 255, 0.03);
+  }
+
+  body {
+    background: var(--bg-dark);
+    background-image: radial-gradient(at 0% 0%, rgba(0, 210, 255, 0.15) 0, transparent 50%), radial-gradient(at 100% 100%, rgba(157, 80, 187, 0.15) 0, transparent 50%);
+    font-family: 'Rajdhani', 'Abhaya Libre', sans-serif;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; margin: 0; color: #fff; padding: 20px;
+  }
+
+  .container {
+    width: 550px; background: var(--glass); backdrop-filter: blur(30px);
+    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 50px;
+    padding: 40px; box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+    text-align: center;
+  }
+
+  /* Robot Avatar */
+  .avatar-box {
+    position: relative; width: 300px; height: 320px; margin: 0 auto 20px;
+    display: flex; flex-direction: column; align-items: center;
+    animation: floating 4s ease-in-out infinite;
+  }
+  .robot-head {
+    width: 100px; height: 100px; background: linear-gradient(135deg, #0f172a, #1e293b);
+    border-radius: 50% 50% 45% 45%; border: 2px solid var(--neon-blue);
+    position: relative; z-index: 3;
+  }
+  .eye-socket { position: absolute; top: 35px; width: 100%; display: flex; justify-content: space-around; padding: 0 15px; box-sizing: border-box; }
+  .eye { width: 22px; height: 22px; background: #fff; border-radius: 50%; box-shadow: 0 0 10px var(--neon-blue); }
+  .mouth { width: 30px; height: 3px; background: var(--neon-blue); border-radius: 10px; position: absolute; bottom: 20px; left: 35px; transition: 0.3s; }
+  
+  .robot-body { width: 80px; height: 100px; background: #1e293b; border-radius: 20px 20px 40px 40px; border: 2px solid var(--neon-blue); margin-top: 5px; }
+  .arm { position: absolute; width: 15px; height: 80px; background: #1e293b; border: 1px solid var(--neon-blue); top: 110px; border-radius: 10px; }
+  .arm.left { left: 70px; transform: rotate(15deg); }
+  .arm.right { right: 70px; transform: rotate(-15deg); }
+
+  /* Animations */
+  .talking .mouth { height: 10px; border-radius: 0 0 20px 20px; animation: speak 0.2s infinite alternate; }
+  .talking .arm.right { animation: wave 0.8s ease-in-out infinite alternate; }
+  @keyframes speak { from { transform: scaleX(1); } to { transform: scaleX(1.3); } }
+  @keyframes wave { from { transform: rotate(-15deg); } to { transform: rotate(-60deg); } }
+  @keyframes floating { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+  #display-text { font-size: 1.1rem; min-height: 80px; margin-bottom: 20px; padding: 25px; background: rgba(0,0,0,0.5); border-radius: 25px; border-left: 5px solid var(--neon-blue); text-align: left; }
+  .input-area { display: flex; background: rgba(255,255,255,0.05); border-radius: 50px; padding: 8px; border: 1px solid rgba(255,255,255,0.1); }
+  input { flex: 1; background: transparent; border: none; padding: 10px 20px; color: #fff; outline: none; font-family: 'Abhaya Libre'; }
+  button { background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); border: none; padding: 12px 25px; border-radius: 50px; color: #fff; cursor: pointer; font-weight: bold; }
+
+  .img-card { margin-top: 20px; width: 100%; border-radius: 30px; overflow: hidden; height: 0; transition: 0.8s; border: 2px solid var(--neon-blue); opacity: 0; }
+  .img-card.active { height: 250px; opacity: 1; }
+  .img-card img { width: 100%; height: 100%; object-fit: cover; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="avatar-box" id="avatarBox">
+    <div class="robot-head">
+      <div class="eye-socket">
+        <div class="eye"></div><div class="eye"></div>
+      </div>
+      <div class="mouth"></div>
+    </div>
+    <div class="robot-body"></div>
+    <div class="arm left"></div>
+    <div class="arm right"></div>
+  </div>
+
+  <div id="display-text">ආයුබෝවන්!ශ්‍රී ලංකාව පිළිබද විමසන්න</div>
+
+  <div class="input-area">
+    <input type="text" id="userInput" placeholder="දිස්ත්‍රික්කයේ නම මෙතැන ලියන්න..." autocomplete="off">
+    <button id="sendBtn">සොයන්න</button>
+  </div>
+
+  <div class="img-card" id="imgBox">
+    <img id="districtImg" src="" alt="Destination">
+  </div>
+</div>
+
+<script>
+// --- මෙතැන ඔබගේ පටිගත කළ ශබ්ද ගොනු (Audio Files) වල ලින්ක් දමන්න ---
+const sriLankaDB = {
+  "කොළඹ": { 
+    msg: "කොළඹ යනු ශ්‍රී ලංකාවේ වාණිජ අගනගරයයි.", 
+    audio: "colombo.mp3" // ඔබගේ Audio File එක ඇති තැන
+  },
+  "මහනුවර": { 
+    msg: "මහනුවර යනු කන්ද උඩරට අගනගරයයි.", 
+    audio: "kandy.mp3" 
+  },
+  "ගාල්ල": { 
+    msg: "ගාල්ල එහි ඇති පෘතුගීසි සහ ලන්දේසි බලකොටුව නිසා ප්‍රසිද්ධය.", 
+    audio: "galle.mp3"
+  },
+  "නුවරඑළිය": { 
+    msg: "පුංචි එංගලන්තය ලෙස හඳුන්වන නුවරඑළිය ඉතා සුන්දරය.", 
+    audio: "nuwara.mp3"
+  },
+  "යාපනය": { 
+    msg: "යාපනය උතුරු පළාතේ සංස්කෘතික හදවතයි.", 
+    audio: "jaffna.mp3"
+  },
+  "වවුනියාව": { 
+    msg: "වවුනියාව උතුරු පළාතේ දොරටුව ලෙස සැලකේ.", 
+    audio: "vavuniya.mp3"
+  },
+  "මුලතිව්": { 
+    msg: "මුලතිව් ඊසානදිග වෙරළබඩ දිස්ත්‍රික්කයක් වේ.", 
+    audio: "mullaithivu.mp3"
+  },
+  "මඩකලපුව": { 
+    msg: "මඩකලපුව ගායනා කරන මාළුන්ගේ දේශය ලෙස හැඳින්වේ.", 
+    audio: "batticaloa.mp3"
+  },
+  "අම්පාර": { 
+    msg: "අම්පාර එහි ඇති විශාල කුඹුරු යායවල් වලට ප්‍රසිද්ධය.", 
+    audio: "ampara.mp3"
+  },
+  "ත්‍රිකුණාමලය": { 
+    msg: "ත්‍රිකුණාමලය ලොව විශිෂ්ටතම ස්වභාවික වරායකින් සමන්විත වේ.", 
+    audio: "trincomalee.mp3"
+  },
+  "කුරුණෑගල": { 
+    msg: "රාජධානියක් වූ කුරුණෑගල දැවැන්ත පර්වත වලින් වටවී ඇත.", 
+    audio: "kurunegala.mp3"
+  },
+  "පුත්තලම": { 
+    msg: "පුත්තලම ලුණු නිෂ්පාදනයට සහ කලපුවට ප්‍රසිද්ධය.", 
+    audio: "puttalam.mp3"
+  },
+  "අනුරාධපුරය": { 
+    msg: "අනුරාධපුරය ශ්‍රී ලංකාවේ ප්‍රථම රාජධානියයි.", 
+    audio: "anuradhapura.mp3"
+  },
+  "පොළොන්නරුව": { 
+    msg: "පොළොන්නරුව ඓතිහාසික නටබුන් සහිත දෙවන අගනගරයයි.", 
+    audio: "polonnaruwa.mp3"
+  },
+  "බදුල්ල": { 
+    msg: "බදුල්ල සුන්දර ආරුක්කු නවයේ පාලම පිහිටි ප්‍රදේශයයි.", 
+    audio: "badulla.mp3"
+  },
+  "මොණරාගල": { 
+    msg: "මොණරාගල ඓතිහාසික මාළිගාවිල බුද්ධ ප්‍රතිමාව පිහිටි දිස්ත්‍රික්කයයි.", 
+    audio: "monaragala.mp3"
+  },
+  "රත්නපුර": { 
+    msg: "රත්නපුරය මැණික් කර්මාන්තය සඳහා ලොව ප්‍රකටය.", 
+    audio: "ratnapura.mp3"
+  },
+  "කෑගල්ල": { 
+    msg: "කෑගල්ල පින්නවල අලි අනාථාගාරය සඳහා ප්‍රසිද්ධය.", 
+    audio: "kegalle.mp3"
+  },
+  "හෙලෝ": { 
+    msg: "හෙලෝ ඔබට කුමන නගරය ගැන දැන ගැනීමට ද අවශ්‍ය?", 
+    audio: "colombo.mp3" 
+  }
+};
+
+const currentAudio = new Audio();
+const avatarBox = document.getElementById('avatarBox');
+
+// ඉංග්‍රීසි නම සිංහලට පරිවර්තනය කරන Map එක
+function getSinhalaKey(query) {
+  const map = {
+    "colombo": "කොළඹ", "kandy": "මහනුවර", "galle": "ගාල්ල", "nuwara eliya": "නුවරඑළිය",
+    "jaffna": "යාපනය", "vavuniya": "වවුනියාව", "mullaithivu": "මුලතිව්", 
+    "batticaloa": "මඩකලපුව", "ampara": "අම්පාර", "trincomalee": "ත්‍රිකුණාමලය",
+    "kurunegala": "කුරුණෑගල", "puttalam": "පුත්තලම", "anuradhapura": "අනුරාධපුරය",
+    "polonnaruwa": "පොළොන්නරුව", "badulla": "බදුල්ල", "monaragala": "මොණරාගල",
+    "ratnapura": "රත්නපුර", "kegalle": "කෑගල්ල"
+  };
+  return map[query] || query;
+}
+
+function playAudio(url) {
+  currentAudio.src = url;
+  currentAudio.play();
+  
+  // Audio එක පටන් ගන්නා විට Animation දමන්න
+  currentAudio.onplay = () => avatarBox.classList.add('talking');
+  
+  // Audio එක ඉවර වන විට Animation නතර කරන්න
+  currentAudio.onended = () => avatarBox.classList.remove('talking');
+}
+
+document.getElementById('sendBtn').onclick = () => {
+  let query = document.getElementById('userInput').value.trim().toLowerCase();
+  const sinhalaKey = getSinhalaKey(query);
+  const data = sriLankaDB[sinhalaKey];
+
+  if (data) {
+    document.getElementById('display-text').innerText = data.msg;
+    document.getElementById('districtImg').src = data.img;
+    document.getElementById('imgBox').classList.add('active');
+    playAudio(data.audio); // ඔබේ voice record එක වැඩ කරයි
+  } else {
+    document.getElementById('display-text').innerText = "සමාවන්න, එම දිස්ත්‍රික්කය හමුවුණේ නැහැ.";
+    document.getElementById('imgBox').classList.remove('active');
+    avatarBox.classList.remove('talking');
+    currentAudio.pause();
+  }
+};
+</script>
+
+</body>
+</html>
